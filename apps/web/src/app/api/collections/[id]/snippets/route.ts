@@ -12,7 +12,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const collection = await prisma.collection.findFirst({
     where: { id: Number(id), userId: authResult.userId },
     include: {
-      snippets: { include: { snippet: { include: { tags: { include: { tag: true } } } } } },
+      snippets: {
+        where: { snippet: { userId: authResult.userId } },
+        include: { snippet: { include: { tags: { include: { tag: true } } } } },
+      },
     },
   })
   if (!collection) {
@@ -30,8 +33,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const body = await request.json()
     const input = z.object({ snippetId: z.number() }).parse(body)
 
+    const [collection, snippet] = await Promise.all([
+      prisma.collection.findFirst({
+        where: { id: Number(id), userId: authResult.userId },
+        select: { id: true },
+      }),
+      prisma.snippet.findFirst({
+        where: { id: input.snippetId, userId: authResult.userId },
+        select: { id: true },
+      }),
+    ])
+    if (!collection || !snippet) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 })
+    }
+
     await prisma.snippetCollection.create({
-      data: { collectionId: Number(id), snippetId: input.snippetId },
+      data: { collectionId: collection.id, snippetId: snippet.id },
     })
     return NextResponse.json({ ok: true })
   } catch (err) {

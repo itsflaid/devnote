@@ -7,8 +7,15 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   if ("error" in authResult) return authResult.error
 
   const { id, snippetId } = await params
-  await prisma.snippetCollection.delete({
-    where: { snippetId_collectionId: { snippetId: Number(snippetId), collectionId: Number(id) } },
+  const { count } = await prisma.snippetCollection.deleteMany({
+    where: {
+      snippetId: Number(snippetId),
+      collectionId: Number(id),
+      collection: { userId: authResult.userId },
+    },
   })
+  if (count === 0) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
   return NextResponse.json({ ok: true })
 }
