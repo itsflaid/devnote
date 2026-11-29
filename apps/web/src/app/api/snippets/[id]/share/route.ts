@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireUserId } from "@/lib/apiAuth"
 import { prisma } from "@/lib/prisma"
+import { randomCode } from "@/lib/randomCode"
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authResult = await requireUserId()
@@ -18,14 +19,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
-  const newShareId = snippet.shareId
-    ? null
-    : (() => {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ"
-        let result = ""
-        for (let i = 0; i < 9; i++) result += chars[Math.floor(Math.random() * chars.length)]
-        return result
-      })()
+  const newShareId = snippet.shareId ? null : randomCode(9)
 
   const updated = await prisma.snippet.update({
     where: { id: Number(id) },

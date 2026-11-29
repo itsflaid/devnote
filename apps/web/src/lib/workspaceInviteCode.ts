@@ -1,17 +1,9 @@
+import { randomCode } from "@/lib/randomCode"
+
 const INVITE_CODE_LENGTH = 9
-const INVITE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 export function generateWorkspaceInviteCode() {
-  let code = ""
-
-  for (let index = 0; index < INVITE_CODE_LENGTH; index++) {
-    code +=
-      INVITE_CODE_CHARS[
-        Math.floor(Math.random() * INVITE_CODE_CHARS.length)
-      ]
-  }
-
-  return code
+  return randomCode(INVITE_CODE_LENGTH)
 }
 
 export function formatWorkspaceInviteCode(code: string) {

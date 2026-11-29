@@ -8,7 +8,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const { id } = await params
   const assigned = await prisma.snippetCollection.findMany({
-    where: { snippetId: Number(id) },
+    where: { snippetId: Number(id), collection: { userId: authResult.userId } },
     include: { collection: { select: { id: true, name: true } } },
   })
   return NextResponse.json(assigned.map((a) => a.collection))
